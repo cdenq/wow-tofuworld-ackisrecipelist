@@ -204,14 +204,17 @@ function private.InitializeFrame()
 			return
 		end
 
-		if self.profession ~= prev_profession then
+		-- Tofu: compare with the profession shown before this call (stock compared the new value with itself, so the search box was cleared on every refresh).
+		local profession_changed = self.profession ~= prev_profession
+
+		if profession_changed then
 			self.prev_profession = self.profession
 		end
 		self.prof_button:ChangeTexture(private.profession_textures[self.profession])
 
 		local editbox = self.search_editbox
 
-		if self.profession ~= self.prev_profession then
+		if profession_changed then
 			editbox.prev_search = nil
 		end
 		editbox:SetText(editbox.prev_search or _G.SEARCH)

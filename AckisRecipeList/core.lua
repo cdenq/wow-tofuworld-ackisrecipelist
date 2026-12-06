@@ -1668,7 +1668,13 @@ do
 		Player.prev_count = Player.foundRecipes
 		Player.foundRecipes = recipes_found
 
-		if is_refresh and Player.prev_count == recipes_found then
+		-- Tofu: a refresh skips the redraw only when the same tradeskill is open with the same count; a different profession with an equal count is redrawn.
+		local scan_key = current_prof .. (is_linked and ":linked" or "")
+		local prev_scan_key = Player.prev_scan_key
+
+		Player.prev_scan_key = scan_key
+
+		if is_refresh and prev_scan_key == scan_key and Player.prev_count == recipes_found then
 			return
 		end
 
