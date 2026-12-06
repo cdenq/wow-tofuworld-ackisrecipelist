@@ -518,7 +518,8 @@ function private.InitializeFrame()
 			if not pattern then
 				return
 			end
-			local current_prof = ORDERED_PROFESSIONS[MainPanel.profession]
+			-- Tofu: prof_name is "Mining" while Smelting is shown, the name its recipes are stored under.
+			local current_prof = MainPanel.prof_name or ORDERED_PROFESSIONS[MainPanel.profession]
 
 			pattern = pattern:lower()
 

@@ -581,7 +581,8 @@ function addon:OnInitialize()
 
 			       for spell_id in pairs(unit.item_list) do
 				       local recipe = recipe_list[spell_id]
-				       local recipe_prof = GetSpellInfo(recipe.profession)
+				       -- Tofu: recipe.profession is already a name; Smelting recipes are stored as "Mining" but tracked as "Smelting".
+				       local recipe_prof = recipe.profession == private.mining_name and private.professions.Smelting or recipe.profession
 				       local scanned = Player.has_scanned[recipe_prof]
 
 				       if scanned then
@@ -1536,9 +1537,12 @@ do
 		-- Make sure we're only updating a profession the character actually knows - this could be a scan from a tradeskill link.
 		local is_linked = IsTradeSkillLinked()
 
-		if not is_linked and Player.professions[current_prof] then
-			Player.professions[current_prof] = prof_level
-			Player.has_scanned[current_prof] = true
+		-- Tofu: the Smelting window reports "Mining", but Player.professions and has_scanned are keyed by "Smelting".
+		local prof_key = current_prof == private.mining_name and private.professions.Smelting or current_prof
+
+		if not is_linked and Player.professions[prof_key] then
+			Player.professions[prof_key] = prof_level
+			Player.has_scanned[prof_key] = true
 		end
 
 		-- Get the current profession Specialty
@@ -1917,7 +1921,8 @@ do
 
 		for recipe_id in pairs(recipe_list) do
 			local recipe = recipe_list[recipe_id]
-			local recipe_prof = GetSpellInfo(recipe.profession)
+			-- Tofu: compare names directly; GetSpellInfo("Mining") is nil, which emptied the Smelting dump.
+			local recipe_prof = recipe.profession
 			local is_known = recipe:HasState("KNOWN")
 
 			if recipe_prof == profession then
