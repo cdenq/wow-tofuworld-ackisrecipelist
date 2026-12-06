@@ -1527,6 +1527,9 @@ do
 			return
 		end
 
+		-- Tofu: re-read the known professions, so one learned or unlearned since login is seen.
+		Player:SetProfessions()
+
 		-- Set the current profession level, and update the cached data.
 		Player["ProfessionLevel"] = prof_level
 
@@ -1541,15 +1544,20 @@ do
 		-- Get the current profession Specialty
 		local specialty = SpecialtyTable[current_prof]
 
-		for index = 1, 25, 1 do
+		-- Tofu: read the whole spellbook (stock stopped at slot 24 and missed specialties further down).
+		Player["Specialty"] = nil
+
+		if specialty then
+			local index = 1
 			local spellName = GetSpellName(index, BOOKTYPE_SPELL)
 
-			if not spellName or index == 25 then
-				Player["Specialty"] = nil
-				break
-			elseif specialty and specialty[spellName] then
-				Player["Specialty"] = specialty[spellName]
-				break
+			while spellName do
+				if specialty[spellName] then
+					Player["Specialty"] = specialty[spellName]
+					break
+				end
+				index = index + 1
+				spellName = GetSpellName(index, BOOKTYPE_SPELL)
 			end
 		end
 

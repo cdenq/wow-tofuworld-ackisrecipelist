@@ -104,25 +104,26 @@ function Player:HasRecipeFaction(recipe)
 	return true
 end
 
--- Sets the player's professions. Used when the AddOn initializes and when a profession has been learned or unlearned.
--- TODO: Make the AddOn actually detect when a profession is learned/unlearned, then call this function. -Torhal
+-- Sets the player's professions. Used when the AddOn initializes and at every scan, so a profession learned or unlearned mid-session is seen.
+-- Tofu: reads the whole spellbook (stock stopped at slot 24, which missed professions on characters with many professions or extra racials), and keeps a skill level a scan already stored.
 function Player:SetProfessions()
 	local profession_list = self.professions
+	local known = {}
+	local index = 1
+	local spell_name = GetSpellName(index, BOOKTYPE_SPELL)
 
-	for i in pairs(profession_list) do
-		profession_list[i] = false
+	while spell_name do
+		known[spell_name] = true
+		index = index + 1
+		spell_name = GetSpellName(index, BOOKTYPE_SPELL)
 	end
 
-	for index = 1, 25, 1 do
-		local spell_name = GetSpellName(index, BOOKTYPE_SPELL)
-
-		if not spell_name or index == 25 then
-			break
-		end
-
-		-- Check for false in the profession_list - a nil entry means we don't care about the spell.
-		if profession_list[spell_name] == false then
-			profession_list[spell_name] = true
+	-- Only names already in profession_list matter: a nil entry means we don't care about the spell.
+	for name, value in pairs(profession_list) do
+		if not known[name] then
+			profession_list[name] = false
+		elseif not value then
+			profession_list[name] = true
 		end
 	end
 end
