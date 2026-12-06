@@ -160,7 +160,8 @@ function private.InitializeListFrame()
 	ScrollBar:SetScript("OnValueChanged",
 			    function(self, value)
 				    local min_val, max_val = self:GetMinMaxValues()
-				    local current_tab = MainPanel.tabs[MainPanel.current_tab]
+				    -- Tofu: current_tab is set only after the first Display; fall back to the saved tab.
+				    local current_tab = MainPanel.tabs[MainPanel.current_tab or addon.db.profile.current_tab]
 				    local member = "profession_"..MainPanel.profession.."_scroll_value"
 
 				    current_tab[member] = value
@@ -923,7 +924,8 @@ function private.InitializeListFrame()
 			self.scroll_bar:Hide()
 		else
 			local max_val = num_entries - NUM_RECIPE_LINES
-			local current_tab = MainPanel.tabs[MainPanel.current_tab]
+			-- Tofu: current_tab is set only after the first Display; fall back to the saved tab.
+			local current_tab = MainPanel.tabs[MainPanel.current_tab or addon.db.profile.current_tab]
 			local scroll_value = current_tab["profession_"..MainPanel.profession.."_scroll_value"] or 0
 
 			scroll_value = math.max(0, math.min(scroll_value, max_val))

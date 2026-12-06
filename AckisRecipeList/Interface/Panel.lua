@@ -199,6 +199,11 @@ function private.InitializeFrame()
 			self.prof_name = nil
 		end
 
+		-- Tofu: no known profession to show (addon:Scan already skips unknown tradeskills; this guards other callers).
+		if not self.profession then
+			return
+		end
+
 		if self.profession ~= prev_profession then
 			self.prev_profession = self.profession
 		end
@@ -458,8 +463,9 @@ function private.InitializeFrame()
 						    end
 					    end
 				    end
-				    local trade_frame = _G.GnomeWorksFrame or _G.Skillet or _G.MRTSkillFrame or _G.ATSWFrame or _G.CauldronFrame or _G.TradeSkillFrame
-				    local is_shown = trade_frame:IsVisible()
+				    -- Tofu: Skillet's frame is SkilletFrame (_G.Skillet is its addon object, which has no IsVisible).
+				    local trade_frame = _G.GnomeWorksFrame or _G.SkilletFrame or _G.MRTSkillFrame or _G.ATSWFrame or _G.CauldronFrame or _G.TradeSkillFrame
+				    local is_shown = trade_frame and trade_frame:IsVisible()
 				    local sfx
 
 				    PlaySound("igCharacterNPCSelect")

@@ -1528,6 +1528,18 @@ do
 			return
 		end
 
+		-- Tofu: a tradeskill ARL has no data for (for example the rogue's Poisons) is skipped, instead of showing the panel with no profession (a Lua error on the first open) or with the previous profession's data.
+		if not PROFESSION_INITS[current_prof] then
+			if self.Frame then
+				self.Frame:Hide()
+			end
+
+			if not is_refresh then
+				self:Print(L["UnknownTradeSkill"]:format(current_prof))
+			end
+			return
+		end
+
 		-- Tofu: re-read the known professions, so one learned or unlearned since login is seen.
 		Player:SetProfessions()
 
@@ -1617,9 +1629,10 @@ do
 
 			if tradeType ~= "header" then
 				-- Get the trade skill link for the specified recipe
+				-- Tofu: a recipe with no link, or a link in another format, is skipped instead of raising a Lua error.
 				local SpellLink = GetTradeSkillRecipeLink(i)
-				local SpellString = strmatch(SpellLink, "^|c%x%x%x%x%x%x%x%x|H%w+:(%d+)")
-				local recipe = recipe_list[tonumber(SpellString)]
+				local SpellString = SpellLink and strmatch(SpellLink, "^|c%x%x%x%x%x%x%x%x|H%w+:(%d+)")
+				local recipe = SpellString and recipe_list[tonumber(SpellString)]
 
 				if recipe then
 					if not is_linked then
@@ -1630,7 +1643,7 @@ do
 					end
 					recipes_found = recipes_found + 1
 				else
-					self:Debug(tradeName .. " " .. SpellString .. L["MissingFromDB"])
+					self:Debug(tostring(tradeName) .. " " .. tostring(SpellString) .. L["MissingFromDB"])
 				end
 			end
 		end

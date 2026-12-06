@@ -79,9 +79,11 @@ function Player:HasProperRepLevel(rep_data)
 			elseif rep_id == FAC.MAGHAR or rep_id == FAC.KURENAI then
 				rep_id = is_alliance and FAC.KURENAI or FAC.MAGHAR
 			end
-			local rep_name = private.reputation_list[rep_id].name
+			-- Tofu: a faction missing from reputation_list counts as not having the reputation, instead of raising a Lua error.
+			local rep_entry = private.reputation_list[rep_id]
+			local rep_name = rep_entry and rep_entry.name
 
-			if not player_rep[rep_name] or player_rep[rep_name] < rep_level then
+			if not rep_name or not player_rep[rep_name] or player_rep[rep_name] < rep_level then
 				has_faction = false
 			else
 				has_faction = true

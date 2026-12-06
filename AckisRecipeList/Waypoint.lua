@@ -329,32 +329,32 @@ local function GetWaypoint(acquire_type, id_num, recipe)
 
 	if acquire_type == A.TRAINER and maptrainer then
 		local trainer = private.trainer_list[id_num]
-		local trainer_faction = trainer.faction
+		local trainer_faction = trainer and trainer.faction
 
-		if trainer_faction == BFAC[player_faction] or trainer_faction == FACTION_NEUTRAL then
+		if trainer and (trainer_faction == BFAC[player_faction] or trainer_faction == FACTION_NEUTRAL) then
 			waypoint = trainer
 		end
 	elseif acquire_type == A.VENDOR and mapvendor then
 		local vendor = private.vendor_list[id_num]
-		local vendor_faction = vendor.faction
+		local vendor_faction = vendor and vendor.faction
 
-		if vendor_faction == BFAC[player_faction] or vendor_faction == FACTION_NEUTRAL then
+		if vendor and (vendor_faction == BFAC[player_faction] or vendor_faction == FACTION_NEUTRAL) then
 			waypoint = vendor
 		end
 	elseif acquire_type == A.REPUTATION and mapvendor then
 		local vendor = private.vendor_list[id_num]
-		local vendor_faction = vendor.faction
+		local vendor_faction = vendor and vendor.faction
 
-		if vendor_faction == BFAC[player_faction] or vendor_faction == FACTION_NEUTRAL then
+		if vendor and (vendor_faction == BFAC[player_faction] or vendor_faction == FACTION_NEUTRAL) then
 			waypoint = vendor
 		end
 	elseif acquire_type == A.MOB_DROP and mapmob then
 		waypoint = private.mob_list[id_num]
 	elseif  acquire_type == A.QUEST and mapquest then
 		local quest = private.quest_list[id_num]
-		local quest_faction = quest.faction
+		local quest_faction = quest and quest.faction
 
-		if quest_faction == BFAC[player_faction] or quest_faction == FACTION_NEUTRAL then
+		if quest and (quest_faction == BFAC[player_faction] or quest_faction == FACTION_NEUTRAL) then
 			waypoint = quest
 		end
 	elseif acquire_type == A.CUSTOM then
@@ -397,6 +397,10 @@ function addon:AddWaypoint(recipe_id, acquire_id, location_id, npc_id)
 	-- We're only getting a single recipe, not a bunch
 	if recipe_id then
 		local recipe = recipe_list[recipe_id]
+
+		if not recipe then
+			return
+		end
 
 		for acquire_type, acquire_info in pairs(recipe.acquire_data) do
 			if not acquire_id or acquire_type == acquire_id then
@@ -481,7 +485,7 @@ function addon:AddWaypoint(recipe_id, acquire_id, location_id, npc_id)
 		local color_code = private.category_colors[acquire_str] or "ffffff"
 
 		if entry.waypoint_type == A.QUEST then
-			name = string.format("Quest: |cff%s%s|r (%s%s|r)", color_code, private.quest_names[entry.waypoint_id], quality_color, recipe.name)
+			name = string.format("Quest: |cff%s%s|r (%s%s|r)", color_code, private.quest_names[entry.waypoint_id] or _G.UNKNOWN, quality_color, recipe.name)
 		else
 			name = string.format("|cff%s%s|r (%s%s|r)", color_code, entry.name or _G.UNKNOWN, quality_color, recipe.name)
 		end
@@ -513,12 +517,13 @@ function addon:AddWaypoint(recipe_id, acquire_id, location_id, npc_id)
 		end
 
 		--@alpha@
-		if (x < -100) or (x > 100) or (y < -100) or (y > 100) then
-			self:Debug("Invalid location coordinates for ID %d. Location: %s.", spell_id, location)
+		-- Tofu: sources with no coordinates (many Custom entries) are skipped instead of raising a Lua error.
+		if x and y and ((x < -100) or (x > 100) or (y < -100) or (y > 100)) then
+			self:Debug("Invalid location coordinates for ID %d. Location: %s.", spell_id, tostring(location))
 		end
 		--@end-alpha@
 
-		if zone and continent then
+		if zone and continent and x and y then
 			if x == 0 and y == 0 and not INSTANCE_LOCATIONS[location] then
 				self:Debug("Location is \"0, 0\" for ID %d. Location: %s.", spell_id, location)
 			end

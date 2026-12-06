@@ -110,7 +110,7 @@ local function fullOptions()
 									  local exclusion_list = addon.db.profile.exclusionlist
 
 									  for i in pairs(exclusion_list) do
-										  addon:Print(i .. ": " .. GetSpellInfo(i))
+										  addon:Print(i .. ": " .. tostring(GetSpellInfo(i)))
 									  end
 								  end,
 							disabled = function(info)
@@ -130,7 +130,7 @@ local function fullOptions()
 
 									  exclusion_list = table.wipe(exclusion_list)
 
-									  if addon.Frame:IsVisible() then
+									  if addon.Frame and addon.Frame:IsVisible() then
 										  addon:Scan()
 									  end
 								  end,
